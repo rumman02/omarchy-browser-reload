@@ -9,7 +9,7 @@
   "entryPoints": { "barWidget": "BarWidget.qml" },
   "barWidget": {
     "displayName": "Browser Reload",
-    "description": "Auto-reload a browser tab (e.g. a Fiverr seller dashboard) every random interval between a min and max you set",
+    "description": "Auto-reload a browser tab (e.g. a dashboard page) every random interval between a min and max you set",
     "category": "Tools",
     "allowMultiple": false,
     "defaultSection": "right",

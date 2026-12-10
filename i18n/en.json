@@ -13,7 +13,7 @@
   "nextReload": "Next reload in %1",
   "lastReload": "Last reload: %1",
   "counts": "%1 reloads · %2 skipped",
-  "help": "Best-effort URL check: exact URL match when the browser exposes its tabs (DevTools), otherwise the selected browser's active tab is reloaded. Keep the target tab active. Right-click the bar icon to start/stop, middle-click to reload now.",
+  "help": "Best-effort URL check: exact URL match when the browser exposes its tabs (DevTools) — that tab reloads even in the background — otherwise the selected browser's active tab is reloaded, so keep the target tab active. Right-click the bar icon to start/stop, middle-click to reload now.",
   "errUrlEmpty": "Enter a target URL first.",
   "errUrlTooLong": "That URL is too long.",
   "errMinMax": "Min must be less than or equal to Max.",
@@ -24,6 +24,7 @@
   "statusSkippedDuplicate": "Already reloaded just now — duplicate skipped.",
   "statusSkippedUrl": "Skipped · no open tab is at the target URL.",
   "statusSkippedNoWindow": "Skipped · browser window is not open.",
+  "statusSkippedNotFocused": "Skipped · browser window is not focused. Press Reload now to reload it anyway.",
   "statusError": "Something went wrong — see the plugin script output.",
   "tooltipStopped": "Browser Reload — stopped. Left-click to open, right-click to start.",
   "tooltipRunning": "Browser Reload — next in %1 · %2 reloads. Left-click to open, right-click to stop."

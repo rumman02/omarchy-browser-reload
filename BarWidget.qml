@@ -225,10 +225,15 @@ BarWidget {
     else startAuto()
   }
 
-  function fireReload() {
+  function fireReload(manual) {
     if (previewMode || reloadProc.running) return
     reloadProc.outputBuffer = ""
-    reloadProc.command = [root.helperPath, "--browser", root.selectedBrowser, "--url", root.targetUrl]
+    var cmd = [root.helperPath, "--browser", root.selectedBrowser, "--url", root.targetUrl]
+    // Manual reloads focus the browser window first (see send_reload in
+    // reload-browser.py); a synthesized Ctrl+R otherwise never reaches
+    // an unfocused browser, e.g. while this panel holds keyboard focus.
+    if (manual) cmd.push("--focus")
+    reloadProc.command = cmd
     reloadProc.running = true
     if (autoReloading) scheduleNext()
   }
@@ -239,7 +244,10 @@ BarWidget {
       popupOpen = true
       return
     }
-    fireReload()
+    // Close the panel and fire a beat later, once it has released
+    // keyboard focus, so the reload lands in the browser window.
+    popupOpen = false
+    reloadDelayTimer.restart()
   }
 
   function handleReloadStatus(token) {
@@ -260,6 +268,9 @@ BarWidget {
     } else if (t === "no-window") {
       skipCount++
       statusMessage = strings.t("statusSkippedNoWindow")
+    } else if (t === "skipped-not-focused") {
+      skipCount++
+      statusMessage = strings.t("statusSkippedNotFocused")
     } else {
       statusMessage = strings.t("statusError")
     }
@@ -269,7 +280,14 @@ BarWidget {
     id: reloadTimer
     interval: 1000
     repeat: false
-    onTriggered: root.fireReload()
+    onTriggered: root.fireReload(false)
+  }
+
+  Timer {
+    id: reloadDelayTimer
+    interval: 150
+    repeat: false
+    onTriggered: root.fireReload(true)
   }
 
   Timer {
