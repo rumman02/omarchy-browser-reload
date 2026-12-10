@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "masrufa.browser-reload",
+  "name": "Browser Reload",
+  "version": "1.0.0",
+  "author": "masrufa",
+  "description": "Reloads the selected browser page at a random interval, with a best-effort target-URL check",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Browser Reload",
+    "description": "Auto-reload a browser tab (e.g. a Fiverr seller dashboard) every random interval between a min and max you set",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "browser": "helium",
+      "url": "https://example.com/",
+      "minSeconds": 120,
+      "maxSeconds": 300
+    },
+    "schema": [
+      {
+        "key": "browser",
+        "type": "string",
+        "label": "Browser (helium, chromium, chrome, brave, firefox, zen)",
+        "defaultValue": "helium"
+      },
+      {
+        "key": "url",
+        "type": "string",
+        "label": "Target URL",
+        "defaultValue": "https://example.com/"
+      },
+      {
+        "key": "minSeconds",
+        "type": "integer",
+        "label": "Minimum reload interval (seconds)",
+        "min": 10,
+        "max": 3600,
+        "step": 5,
+        "defaultValue": 120
+      },
+      {
+        "key": "maxSeconds",
+        "type": "integer",
+        "label": "Maximum reload interval (seconds)",
+        "min": 10,
+        "max": 3600,
+        "step": 5,
+        "defaultValue": 300
+      }
+    ]
+  }
+}
