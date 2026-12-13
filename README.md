@@ -4,6 +4,16 @@ Auto-reload a browser tab at a random interval between a min and max you set.
 Best-effort target-URL check via DevTools when the browser exposes its tabs,
 otherwise reloads the selected browser's active tab.
 
+## Keep the screen awake while running
+
+While auto-reload is running, the plugin holds an
+`org.freedesktop.ScreenSaver` inhibit (via `keep-awake.py`), so Omarchy's
+idle service stays off: no screensaver and no lock until you stop it. Turn
+it off with the **Keep screen awake while running** switch in the popup
+(on by default). This is per-app — it does not change your own Stay Awake
+toggle, and the inhibit is released automatically when auto-reload stops
+or the helper exits. A manual lock still works as always.
+
 ## Reload background tabs (Chromium-family)
 
 A synthesized Ctrl+R only reaches the focused window's active tab. To reload

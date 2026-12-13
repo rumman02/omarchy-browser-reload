@@ -16,6 +16,12 @@ import qs.Ui
 // finds the selected browser's Hyprland window and sends it Ctrl+R. It
 // verifies the target URL first when the browser exposes its tabs via a
 // DevTools port, and otherwise reloads the browser's active tab.
+//
+// While running (and keepAwake is on, the default) keep-awake.py next to
+// this file holds an org.freedesktop.ScreenSaver inhibit, so Omarchy's
+// idle service stays off: no screensaver and no lock until auto-reload
+// stops. The inhibit is per-app — it never touches the user's own Stay
+// Awake toggle — and dies with the helper process.
 BarWidget {
   id: root
   moduleName: "masrufa.browser-reload"
@@ -33,6 +39,9 @@ BarWidget {
   readonly property string helperPath: (Quickshell.env("HOME") || "") !== ""
     ? Quickshell.env("HOME") + "/.config/omarchy/plugins/masrufa.browser-reload/reload-browser.py"
     : String(Qt.resolvedUrl("reload-browser.py")).replace(/^file:\/\//, "")
+  readonly property string keepAwakePath: (Quickshell.env("HOME") || "") !== ""
+    ? Quickshell.env("HOME") + "/.config/omarchy/plugins/masrufa.browser-reload/keep-awake.py"
+    : String(Qt.resolvedUrl("keep-awake.py")).replace(/^file:\/\//, "")
 
   readonly property color popupText: Commons.Color.popups.text
   readonly property color popupDim: Qt.darker(popupText, 1.35)
@@ -43,6 +52,8 @@ BarWidget {
   property string targetUrl: "https://example.com/"
   property int minSeconds: 120
   property int maxSeconds: 300
+  property bool keepAwake: true
+  property bool keepAwakeActive: false
   property int nextInSec: 0
   property int reloadCount: 0
   property int skipCount: 0
@@ -99,6 +110,7 @@ BarWidget {
     entry.url = root.targetUrl
     entry.minSeconds = root.minSeconds
     entry.maxSeconds = root.maxSeconds
+    entry.keepAwake = root.keepAwake
     root.settings = entry
     if (root.bar && root.bar.shell && typeof root.bar.shell.updateEntryInline === "function") {
       try { root.bar.shell.updateEntryInline(root.moduleName, entry) } catch (e) {}
@@ -115,6 +127,12 @@ BarWidget {
     if (mx < mn) mx = mn
     minSeconds = mn
     maxSeconds = mx
+    keepAwake = setting("keepAwake", true) !== false
+  }
+
+  function setKeepAwake(value) {
+    keepAwake = !!value
+    persistSettings()
   }
 
   function syncFields() {
@@ -313,6 +331,30 @@ BarWidget {
     }
   }
 
+  // Holds a ScreenSaver inhibit for as long as auto-reload is running
+  // with keepAwake on. The binding kills the helper on stop (which
+  // releases the inhibit, as would the helper dying any other way), and
+  // it cannot run in preview.
+  Process {
+    id: keepAwakeProc
+    command: [root.keepAwakePath]
+    running: root.autoReloading && root.keepAwake && !root.previewMode
+    stdout: SplitParser {
+      onRead: function(line) {
+        if (String(line || "").trim() === "inhibited") root.keepAwakeActive = true
+      }
+    }
+    onExited: function(code) {
+      root.keepAwakeActive = false
+      // Exited on its own while it should be holding the inhibit (e.g.
+      // no session bus): say so instead of silently letting the screen
+      // lock. Exits caused by stopAuto()/setKeepAwake(false) have those
+      // already false, so they stay quiet.
+      if (code !== 0 && root.autoReloading && root.keepAwake && !root.previewMode)
+        root.statusMessage = strings.t("statusKeepAwakeFailed")
+    }
+  }
+
   // So the widget can also be driven from a terminal, e.g.
   // `omarchy-shell masrufa.browser-reload toggle`
   ShellIpc {
@@ -339,7 +381,7 @@ BarWidget {
     text: root.autoReloading ? "󰑓 " + root.formatCountdown(root.nextInSec) : "󰑓"
     active: root.autoReloading
     tooltipText: root.autoReloading
-      ? strings.t("tooltipRunning").arg(root.formatCountdown(root.nextInSec)).arg(I18n.formatNumber(root.reloadCount))
+      ? strings.t("tooltipRunning").arg(root.formatCountdown(root.nextInSec)).arg(I18n.formatNumber(root.reloadCount)) + (root.keepAwake ? " " + strings.t("tooltipKeepAwake") : "")
       : strings.t("tooltipStopped")
     onPressed: function(mouseButton) {
       if (mouseButton === Qt.RightButton) root.toggleAuto()
@@ -467,6 +509,27 @@ BarWidget {
         }
       }
 
+      Row {
+        width: parent.width
+        spacing: Style.space(8)
+
+        Text {
+          textFormat: Text.PlainText
+          text: strings.t("keepAwake")
+          color: root.popupDim
+          font.family: Style.font.family
+          font.pixelSize: Style.font.caption
+          anchors.verticalCenter: parent.verticalCenter
+        }
+
+        ToggleSwitch {
+          checked: root.keepAwake
+          foreground: root.popupText
+          anchors.verticalCenter: parent.verticalCenter
+          onToggled: root.setKeepAwake(!root.keepAwake)
+        }
+      }
+
       Text {
         textFormat: Text.PlainText
         visible: root.viewError !== ""
@@ -497,6 +560,17 @@ BarWidget {
           textFormat: Text.PlainText
           visible: root.autoReloading
           text: strings.t("nextReload").arg(root.formatCountdown(root.nextInSec))
+          color: root.popupDim
+          font.family: Style.font.family
+          font.pixelSize: Style.font.bodySmall
+        }
+
+        Text {
+          textFormat: Text.PlainText
+          visible: root.autoReloading && root.keepAwake
+          width: parent.width
+          wrapMode: Text.Wrap
+          text: root.keepAwakeActive ? strings.t("keepAwakeOn") : strings.t("keepAwakeStarting")
           color: root.popupDim
           font.family: Style.font.family
           font.pixelSize: Style.font.bodySmall

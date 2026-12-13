@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "id": "masrufa.browser-reload",
   "name": "Browser Reload",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "masrufa",
   "description": "Reloads the selected browser page at a random interval, with a best-effort target-URL check",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
   "barWidget": {
     "displayName": "Browser Reload",
-    "description": "Auto-reload a browser tab (e.g. a dashboard page) every random interval between a min and max you set",
+    "description": "Auto-reload a browser tab (e.g. a dashboard page) every random interval between a min and max you set; optionally keeps the screen awake (no screensaver/lock) while running",
     "category": "Tools",
     "allowMultiple": false,
     "defaultSection": "right",
@@ -17,7 +17,8 @@
       "browser": "helium",
       "url": "https://example.com/",
       "minSeconds": 120,
-      "maxSeconds": 300
+      "maxSeconds": 300,
+      "keepAwake": true
     },
     "schema": [
       {
@@ -49,6 +50,12 @@
         "max": 3600,
         "step": 5,
         "defaultValue": 300
+      },
+      {
+        "key": "keepAwake",
+        "type": "boolean",
+        "label": "Keep screen awake (no screensaver/lock) while auto-reload is running",
+        "defaultValue": true
       }
     ]
   }
