@@ -38,9 +38,3 @@ omarchy plugin add https://github.com/rumman02/omarchy-browser-reload.git --enab
 
 Then add **Browser Reload** to the bar and set the browser, target URL and
 reload intervals in the widget's settings.
-
-## Test
-
-```bash
-python3 -m unittest discover -s tests
-```
